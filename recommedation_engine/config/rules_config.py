@@ -30,8 +30,32 @@
 # --------------------------------------------------
 # rules_config MODULE
 # --------------------------------------------------
-
+"""
+Configuration for rule enablement and weighting.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# ------------------------------
+# Rule Weights
+# ------------------------------
+RULE_WEIGHTS = {
+    "preference": 1.5,
+    "popularity": 1.0,
+    "freshness": 1.2,
+    "diversity": 1.0,
+    "business": 0.8,
+}
+
+# ------------------------------
+# Rule Toggles
+# ------------------------------
+ENABLE_RULES = {
+    "preference": True,
+    "popularity": True,
+    "freshness": True,
+    "diversity": True,
+    "business": True,
+}

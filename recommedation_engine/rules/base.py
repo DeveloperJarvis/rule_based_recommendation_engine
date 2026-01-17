@@ -30,8 +30,43 @@
 # --------------------------------------------------
 # base MODULE
 # --------------------------------------------------
-
+"""
+Base class for all recommendation rules.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from abc import ABC, abstractmethod
+from typing import Any, Dict
 
+
+# --------------------------------------------------
+# rule
+# --------------------------------------------------
+class Rule(ABC):
+    """
+    Abstract base class for rules.
+    """
+
+    name: str = "base"
+
+    @abstractmethod
+    def score(
+        self,
+        user: Any,
+        item: Any,
+        context: Any,
+    ) -> float:
+        """
+        Compute a score contribution for an item.
+        """
+        raise NotImplementedError
+    
+    def explain(self) -> Dict[str, Any]:
+        """
+        Return human-readable explaination.
+        """
+        return {
+            "rule": self.name,
+            "description": self.__class__.__doc__,
+        }

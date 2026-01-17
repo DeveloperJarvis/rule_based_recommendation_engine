@@ -30,8 +30,26 @@
 # --------------------------------------------------
 # context MODULE
 # --------------------------------------------------
-
+"""
+Context model.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import List
 
+
+# --------------------------------------------------
+# context
+# --------------------------------------------------
+class Context:
+    def __init__(
+            self,
+            recent_items: List[str] | None = None,
+            recent_tags: List[str] | None = None,
+        ):
+        self.recent_items = recent_items or []
+        self.recent_tags = recent_tags or []
+    
+    def __repr__(self) -> str:
+        return "Context()"

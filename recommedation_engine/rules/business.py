@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # business MODULE
 # --------------------------------------------------
-
+"""
+Business constraint-based scoring.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.rules.base import Rule
 
+
+# --------------------------------------------------
+# business rule
+# --------------------------------------------------
+class BusinessRule(Rule):
+    name = "business"
+
+    def score(self, user, item, context) -> float:
+        """
+        Apply business boosts or penalties
+        """
+        if item.is_promoted:
+            return 15.0
+        if item.is_blocked:
+            return -100.0
+        return 0.0

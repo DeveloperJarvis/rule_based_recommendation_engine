@@ -30,8 +30,19 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Domain models used by the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .user import User
+from .item import Item
+from .context import Context
 
+
+__all__ = [
+    "User",
+    "Item",
+    "Context",
+]

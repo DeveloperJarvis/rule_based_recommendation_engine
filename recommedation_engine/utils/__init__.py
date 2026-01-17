@@ -30,8 +30,28 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Utility helpers for the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .normalization import (
+    min_max_normalize,
+    clamp_score,
+)
 
+from .validators import (
+    validate_user,
+    validate_item,
+    validate_score,
+)
+
+
+__all__ = [
+    "min_max_normalize",
+    "clamp_score",
+    "validate_user",
+    "validate_item",
+    "validate_score",
+]

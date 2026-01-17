@@ -34,4 +34,34 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import pytest
+from recommedation_engine.core.engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
 
+
+def test_engine_initialization():
+    engine = RecommendationEngine()
+    assert engine.pipeline is not None
+    assert engine.scoring_engine is not None
+    assert engine.ranking_engine is not None
+
+
+def test_engine_recommend_basic():
+    engine = RecommendationEngine()
+
+    user = User(user_id="u1", preferences=["tech"])
+    items = [
+        Item(item_id="i1", tags=["tech"], popularity_score=0.9),
+        Item(item_id="i2", tags=["sports"], popularity_score=0.5),
+    ]
+    context = Context()
+
+    results = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=1,
+    )
+
+    assert len(results) == 1
+    assert results[0].item_id == "i1"

@@ -30,8 +30,61 @@
 # --------------------------------------------------
 # explainable_output MODULE
 # --------------------------------------------------
+"""
+Explainable recommendation example.
 
+Demostrates:
+- Per-item explanations
+- Audit logging
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
 
+
+def main():
+    user = User(
+        user_id="audit_user",
+        preferences=["news", "tech"],
+    )
+
+    items = [
+        Item(item_id="n1", tags=["news"], popularity_score=0.9),
+        Item(item_id="t1", tags=["tech"], popularity_score=0.8),
+        Item(item_id="s1", tags=["sports"], popularity_score=0.7),
+    ]
+
+    context = Context(
+        recent_items=[],
+        recent_tags=[],
+    )
+
+    engine = RecommendationEngine()
+
+    results = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=3,
+        explain=True,
+    )
+
+    print("Explainable recommendations:")
+    for r in results:
+        explanation = r["explanation"]
+        print(f"\nItem: {r['item'].item_id}")
+        print(f"Score {explanation['total_score']:.3f}")
+        print("Explanation:")
+        for entry in explanation["details"]:
+            print(
+                f"  - {entry['rule']}: "
+                f"raw={entry['score']}, "
+                f"weight={entry['weight']}, "
+                f"contribution={entry['contribution']}"
+            )
+
+
+if __name__ == "__main__":
+    main()

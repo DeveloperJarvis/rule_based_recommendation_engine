@@ -30,8 +30,43 @@
 # --------------------------------------------------
 # normalization MODULE
 # --------------------------------------------------
-
+"""
+Score normalization utilities.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.config.defaults import (
+    MIN_SCORE,
+    MAX_SCORE,
+)
 
+def min_max_normalize(
+        value: float,
+        min_value: float,
+        max_value: float,
+        target_min: float = MIN_SCORE,
+        target_max: float = MAX_SCORE,
+    ) -> float:
+    """
+    Normalize a value to a target range using Min-Max scaling.
+    """
+    if max_value == min_value:
+        return target_min
+    
+    normalized = (
+        (value - min_value) / (max_value - min_value)
+    ) * (target_max -target_min) + target_min
+
+    return normalized
+
+
+def clamp_score(
+        score: float,
+        min_score: float = MIN_SCORE,
+        max_score: float = MAX_SCORE,
+    ) -> float:
+    """
+    Clamp a score within allowed bounds.
+    """
+    return max(min(score, max_score), min_score)

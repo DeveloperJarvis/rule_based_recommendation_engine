@@ -30,8 +30,21 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Custom exceptions for the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .errors import (
+    RecommendationError,
+    RuleExecutionError,
+    InvalidConfigurationError,
+)
 
+
+__all__ = [
+    "RecommendationError",
+    "RuleExecutionError",
+    "InvalidConfigurationError",
+]

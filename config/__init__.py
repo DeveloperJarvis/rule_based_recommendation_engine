@@ -30,8 +30,30 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Configuration package for the Rule-Based Recommendation
+Engine.
+Provides central access to default and rule-specific 
+configuration.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .config import (
+    DEBUG,
+    LOG_LEVEL,
+    LOG_FILE,
+    DEFAULT_TOP_N,
+    RULE_HEIGHTS,
+    ENABLE_RULES,
+)
 
+
+__all__ = [
+    "DEBUG",
+    "LOG_LEVEL",
+    "LOG_FILE",
+    "DEFAULT_TOP_N",
+    "RULE_HEIGHTS",
+    "ENABLE_RULES",
+]

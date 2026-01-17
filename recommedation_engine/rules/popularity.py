@@ -30,8 +30,23 @@
 # --------------------------------------------------
 # popularity MODULE
 # --------------------------------------------------
-
+"""
+Popularity-based scoring.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.rules.base import Rule
 
+
+# --------------------------------------------------
+# popularity rule
+# --------------------------------------------------
+class PopularityRule(Rule):
+    name = "popularity"
+
+    def score(self, user, item, context) -> float:
+        """
+        Score based on item popularity.
+        """
+        return float(item.popularity_score)

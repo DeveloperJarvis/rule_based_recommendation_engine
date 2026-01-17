@@ -30,8 +30,39 @@
 # --------------------------------------------------
 # ranking MODULE
 # --------------------------------------------------
-
+"""
+Raking engine.
+Sorts items based on computed scores.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import List, Tuple
 
+
+# --------------------------------------------------
+# ranking engine
+# --------------------------------------------------
+class RankingEngine:
+    """
+    Ranks scored item.
+    """
+
+    def rank(
+        self,
+        scored_items: List[Tuple[object, float, object]],
+        top_k: int | None = None,
+    ):
+        """
+        scored_items: [(item, score, explanation)]
+        """
+        ranked = sorted(
+            scored_items,
+            key=lambda x: x[1],
+            reverse=True,
+        )
+
+        if top_k is not None:
+            return ranked[:top_k]
+
+        return ranked

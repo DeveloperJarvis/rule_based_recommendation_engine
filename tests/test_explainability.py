@@ -34,4 +34,30 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.explainability.explanation import Explanation
+from recommedation_engine.explainability.audit import AuditLog
 
+
+def test_explanation_accumulates_score():
+    explanation = Explanation()
+    explanation.add("rule1", 2.0, 1.5)
+    explanation.add("rule2", 1.0, 2.0)
+
+    data = explanation.to_dict()
+
+    assert "total_score" in data
+    assert len(data["details"]) == 2
+    assert data["total_score"] == (2.0 * 1.5 + 1.0 * 2.0)
+
+
+def test_audit_log_records_entries():
+    audit = AuditLog()
+    audit.record(
+        user_id="u1",
+        item_id="i1",
+        explanation={"example": "data"}
+    )
+
+    records = audit.export()
+    assert len(records) == 1
+    assert records[0]["user_id"] == "u1"

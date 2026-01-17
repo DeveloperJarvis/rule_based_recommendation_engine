@@ -30,8 +30,40 @@
 # --------------------------------------------------
 # errors MODULE
 # --------------------------------------------------
-
+"""
+Custom exception definitions.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# --------------------------------------------------
+# recommendation error
+# --------------------------------------------------
+class RecommendationError(Exception):
+    """
+    Base exception for recommendation failures.
+    """
+    pass
+
+
+# --------------------------------------------------
+# rule execution error
+# --------------------------------------------------
+class RuleExecutionError(RecommendationError):
+    """
+    Raised when a rule fails during execution.
+    """
+    pass
+
+
+# --------------------------------------------------
+# invalid configuration error
+# --------------------------------------------------
+class InvalidConfigurationError(RecommendationError):
+    """
+    Raised when configuration values are invalid or
+    inconsistent.
+    """
+    pass

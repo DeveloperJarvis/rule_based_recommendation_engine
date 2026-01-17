@@ -30,8 +30,26 @@
 # --------------------------------------------------
 # user MODULE
 # --------------------------------------------------
-
+"""
+User model.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import List
 
+
+# --------------------------------------------------
+# user
+# --------------------------------------------------
+class User:
+    def __init__(
+            self,
+            user_id: str,
+            preferences: List[str] | None = None
+        ):
+        self.user_id = user_id
+        self.preferences = preferences or []
+    
+    def __repr__(self) -> str:
+        return f"User(user_id={self.user_id})"

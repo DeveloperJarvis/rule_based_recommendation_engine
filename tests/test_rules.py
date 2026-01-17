@@ -34,4 +34,57 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.rules import (
+    PreferenceRule,
+    PopularityRule,
+    FreshnessRule,
+    DiversityRule,
+    BusinessRule,
+)
+from recommedation_engine.models import User, Item, Context
+import time
 
+
+def test_preference_rule():
+    rule = PreferenceRule()
+    user = User("u1", preferences=["books"])
+    item = Item("i1", tags=["books"])
+    score = rule.score(user, item, Context())
+    assert score > 0
+
+
+def test_popularity_rule():
+    rule = PopularityRule()
+    item = Item("i1", tags=[], popularity_score=0.8)
+    score = rule.score(None, item, None)
+    assert score == 0.8
+
+
+def test_freshness_rule_positive():
+    rule = FreshnessRule()
+    item = Item("i1", tags=[], created_at=time.time())
+    score = rule.score(None, item, None)
+    assert score >= 0
+
+
+def test_diversity_rule_penalty():
+    rule = DiversityRule()
+    context = Context(
+        recent_items=["old_item"],
+        recent_tags=["tech"],
+    )
+    item = Item("i1", tags=["tech"])
+    score = rule.score(None, item, context)
+    assert score < 0
+
+
+def test_business_rule():
+    rule = BusinessRule()
+    promoted = Item("p", tags=[], is_promoted=True)
+    blocked = Item("b", tags=[], is_blocked=True)
+    normal = Item("n", tags=[])
+
+    assert rule.score(None, promoted, None) > 0
+    assert rule.score(None, blocked, None) < 0
+    assert rule.score(None, normal, None) == 0
+    

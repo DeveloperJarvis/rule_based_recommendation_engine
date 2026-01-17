@@ -30,8 +30,33 @@
 # --------------------------------------------------
 # validators MODULE
 # --------------------------------------------------
-
+"""
+Validation utilities for engine inputs.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+def validate_user(user) -> None:
+    """
+    Validate user object or identifier.
+    """
+    if user is None:
+        raise ValueError("User must not be None")
+
+
+def validate_item(item) -> None:
+    """
+    Validate item object.
+    """
+    if item is None:
+        raise ValueError("Item must not be None")
+
+
+def validate_score(score: float) -> None:
+    """
+    Validate scoring output.
+    """
+    if not isinstance(score, (int, float)):
+        raise TypeError("Score must be numeric")

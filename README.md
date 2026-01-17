@@ -5,6 +5,37 @@ This library focuses on **explainability, extensibility, and control**, making i
 
 ---
 
+## 🏃🏻‍♂️ How to Run
+
+```bash
+# setup environment
+python -m venv .env
+# activate environment
+.env\Scripts\activate   # Windows
+
+# run setup
+pip install -e .
+
+# run main
+python main.py --user-id u1
+# OR
+python main.py --user-id u1 --top-n 2
+
+# run examples
+python examples/basic_recommendation.py
+```
+
+---
+
+```bash
+# run setup
+pip install -e .[dev]
+# run tests
+pytest -v
+```
+
+---
+
 ## ✨ Features
 
 - **Rule-driven recommendations**

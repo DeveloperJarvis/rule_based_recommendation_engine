@@ -30,8 +30,30 @@
 # --------------------------------------------------
 # freshness MODULE
 # --------------------------------------------------
-
+"""
+Freshness-based scoring.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import time
+from recommedation_engine.rules.base import Rule
+
+
+# --------------------------------------------------
+# freshness rule
+# --------------------------------------------------
+class FreshnessRule(Rule):
+    name="freshness"
+
+    def score(self, user, item, context) -> float:
+        """
+        Prefer newer items.
+        """
+        age_seconds = time.time() - item.created_at
+        if age_seconds <= 0:
+            return 0.0
+        
+        # Simple decay
+        return max(0.0, 100000 / age_seconds)
 

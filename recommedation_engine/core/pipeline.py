@@ -30,8 +30,50 @@
 # --------------------------------------------------
 # pipeline MODULE
 # --------------------------------------------------
-
+"""
+Recommendation pipeline.
+Connects scoring and raking stages.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import Iterable
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.core.ranking import RankingEngine
 
+
+# --------------------------------------------------
+# recommendation pipeline
+# --------------------------------------------------
+class RecommendationPipeline:
+    """
+    End-to-end recommendation pipeline.
+    """
+
+    def __init__(
+            self,
+            scoring_engine: ScoringEngine,
+            ranking_engine: RankingEngine,
+        ):
+        self.scoring_engine = scoring_engine
+        self.ranking_engine = ranking_engine
+    
+    def run(
+        self,
+        user,
+        items: Iterable,
+        context,
+        top_k: int | None = None,
+    ):
+        """
+        Run full recommendation pipeline.
+        """
+        scored = []
+
+        for item in items:
+            score, explanation = self.scoring_engine.score(
+                user, item, context
+            )
+            scored.append((item, score, explanation))
+        
+        return self.ranking_engine.rank(scored, top_k)

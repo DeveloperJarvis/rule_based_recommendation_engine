@@ -30,8 +30,30 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Configuration access point for the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .defaults import (
+    DEFAULT_TOP_N,
+    DEFAULT_SCORE,
+    MIN_SCORE,
+    MAX_SCORE,
+)
 
+from .rules_config import (
+    RULE_HEIGHTS,
+    ENABLE_RULES,
+)
+
+
+__all__ = [
+    "DEFAULT_TOP_N",
+    "DEFAULT_SCORE",
+    "MIN_SCORE",
+    "MAX_SCORE",
+    "RULE_HEIGHTS",
+    "ENABLE_RULES",
+]

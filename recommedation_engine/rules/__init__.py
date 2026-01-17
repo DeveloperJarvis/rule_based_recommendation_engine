@@ -30,8 +30,25 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Rule implementations for the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .base import Rule
+from .preference import PreferenceRule
+from .popularity import PopularityRule
+from .freshness import FreshnessRule
+from .diversity import DiversityRule
+from .business import BusinessRule
 
+
+__all__ = [
+    "Rule",
+    "PreferenceRule",
+    "PopularityRule",
+    "FreshnessRule",
+    "DiversityRule",
+    "BusinessRule",
+]

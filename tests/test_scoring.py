@@ -34,4 +34,21 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.rules.preference import PreferenceRule
+from recommedation_engine.models import User, Item, Context
 
+
+def test_scoring_engine_returns_score_and_explanation():
+    rule = PreferenceRule()
+    engine = ScoringEngine([(rule, 1.0)])
+
+    user = User("u1", preferences=["tech"])
+    item = Item("i1", tags=["tech"])
+    context = Context()
+
+    score, explanation = engine.score(user, item, context)
+
+    assert isinstance(score, float)
+    assert explanation is not None
+    assert explanation.to_dict()["total_score"] == score

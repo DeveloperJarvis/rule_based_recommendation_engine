@@ -30,8 +30,43 @@
 # --------------------------------------------------
 # logging MODULE
 # --------------------------------------------------
-
+"""
+Logging utilities for the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import logging
+import os
+from config.config import LOG_FILE, LOG_LEVEL
 
+
+def get_logger(name: str) -> logging.Logger:
+    """
+    Create or retrieve a configured logger instance.
+    """
+    logger = logging.getLogger(name)
+
+    if logger.handlers:
+        return logger
+    
+    logger.setLevel(getattr(logging, LOG_LEVEL))
+
+    formatter = logging.Formatter(
+        "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s"
+    )
+
+    # Console handler
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+
+    # File handler
+    os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+    file_handler = logging.FileHandler(LOG_FILE,
+                                       encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+
+    logger.propagate = False
+    return logger

@@ -1,0 +1,1120 @@
+# main.py:
+"""
+CLI Entry Point
+"""
+import argparse
+from recommedation_engine.core import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Rule-Based Recommendation Engine CLI"
+    )
+    parser.add_argument(
+        "--user-id",
+        type=str,
+        required=True,
+        help="User ID for generating recommendations",
+    )
+    parser.add_argument(
+        "--top-n",
+        type=int,
+        default=10,
+        help="Number of top recommendations to return",
+    )
+    return parser.parse_args()
+def main():
+    engine = RecommendationEngine()
+    args = parse_args()
+    user = User(user_id=args.user_id)
+    items = [
+        Item(item_id="i1", tags=["tech"], popularity_score=0.9),
+        Item(item_id="i2", tags=["fashion"], popularity_score=0.6),
+        Item(item_id="i3", tags=["books"], popularity_score=0.8),
+        Item(item_id="i4", tags=["sports"], popularity_score=0.7),
+    ]
+    context = Context()
+    recommendations = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=args.top_n,
+    )
+    print(f"\n Top {args.top_n} recommendations for "
+          f"user '{args.user_id}':\n")
+    for i, item in enumerate(recommendations, 1):
+        print(f"{i}. {item}")
+if __name__ == "__main__":
+    main()
+
+
+# setup.py:
+"""
+Rule-Based Recommendation Engine
+Setup Script
+"""
+from setuptools import setup, find_packages
+setup(
+    name="rule-based-recommendation-engine",
+    version="0.1.0",
+    description=(
+        "A Rule-Based Recommendation Engine using ",
+        "heuristics, scoring rules, and decision ",
+        "pipelines"
+    ),
+    author="Developer Jarvis",
+    author_email="developerjarvis@github.com",
+    url="https://github.com/DeveloperJarvis/rule_based_recommendation_engine",
+    license="GPL-3.0-or-later",
+    packages=find_packages(exclude=["tests*", "examples*"]),
+    python_requires=">=3.9",
+    install_requires=[
+        "numpy",
+        "pandas",
+    ],
+    extras_require={
+        "dev": [
+            "pytest",
+            "black",
+            "flake8",
+            "mypy",
+        ]
+    },
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: GNU General Public License v3 or later",
+        "Operating System :: OS Independent",
+        "Topic :: Software Development :: Libraries",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    ],
+    include_package_data=True,
+    zip_safe=False,
+)
+
+
+# config\__init__.py:
+"""
+Configuration package for the Rule-Based Recommendation
+Engine.
+Provides central access to default and rule-specific 
+configuration.
+"""
+from .config import (
+    DEBUG,
+    LOG_LEVEL,
+    LOG_FILE,
+    DEFAULT_TOP_N,
+    RULE_HEIGHTS,
+    ENABLE_RULES,
+)
+__all__ = [
+    "DEBUG",
+    "LOG_LEVEL",
+    "LOG_FILE",
+    "DEFAULT_TOP_N",
+    "RULE_HEIGHTS",
+    "ENABLE_RULES",
+]
+
+
+# config\config.py:
+"""
+Global configuration settings for the Rule-Based 
+Recommendation Engine.
+"""
+import os
+DEBUG = False
+LOG_LEVEL = "INFO"
+PROJECT_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..")
+)
+LOG_FILE = os.path.join(PROJECT_ROOT, "logs", "engine.log")
+DEFAULT_TOP_N = 10                                     
+os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+RULE_WEIGHTS = {
+    "preference": 1.5,
+    "popularity": 1.0,
+    "freshness": 1.2,
+    "diversity": 1.0,
+    "business": 0.8,
+}
+ENABLE_RULES = {
+    "preference": True,
+    "popularity": True,
+    "freshness": True,
+    "diversity": True,
+    "business": True,
+}
+CACHE_ENABLED = True
+CACHE_BACKEND = "memory"               
+DATA_DIR = os.path.join(PROJECT_ROOT, "data")
+os.makedirs(DATA_DIR, exist_ok=True)
+
+
+# examples\basic_recommendation.py:
+"""
+Basic recommendation example.
+Demonstrates:
+- Default rules
+- Top-K recommendations
+"""
+from recommedation_engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
+def main():
+    user = User(
+        user_id="u1",
+        preferences=["tech", "books"],
+    )
+    items = [
+        Item(item_id="i1", tags=["tech"], popularity_score=0.9),
+        Item(item_id="i2", tags=["fashion"], popularity_score=0.6),
+        Item(item_id="i3", tags=["books"], popularity_score=0.8),
+        Item(item_id="i4", tags=["sports"], popularity_score=0.7),
+    ]
+    context = Context(
+        recent_items=[],
+        recent_tags=[],
+    )
+    engine = RecommendationEngine()
+    recommendations = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=3,
+    )
+    print("Top recommendations:")
+    for item in recommendations:
+        print(f"- Item ID: {item.item_id}, "
+              f"Tags: {item.tags}")
+if __name__ == "__main__":
+    main()
+
+
+# examples\custom_rules.py:
+"""
+Custom rules example.
+Demonstrates:
+- Injecting custom rules
+- Custom rule weights
+"""
+from recommedation_engine.core.engine import RecommendationEngine
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.core.pipeline import RecommendationPipeline
+from recommedation_engine.core.ranking import RankingEngine
+from recommedation_engine.rules.base import Rule
+from recommedation_engine.models import User, Item, Context
+class PriceSensitivityRule(Rule):
+    """
+    Penalizes expensive items.
+    """
+    name = "price_sensitivity"
+    def score(self, user, item, context) -> float:
+        if getattr(item, "price", None) is None:
+            return 0.0
+        return -item.price / 1000.0
+def main():
+    user = User(
+        user_id="u42",
+        preferences=["electronics"],
+    )
+    items = [
+        Item(item_id="p1", tags=["electronics"], popularity_score=0.9, price=1200),
+        Item(item_id="p2", tags=["electronics"], popularity_score=0.7, price=400),
+        Item(item_id="p3", tags=["electronics"], popularity_score=0.5, price=200),
+    ]
+    context = Context()
+    rules = [
+        (PriceSensitivityRule(), 1.0),
+    ]
+    scoring = ScoringEngine(rules)
+    ranking = RankingEngine()
+    pipeline = RecommendationPipeline(scoring, ranking)
+    engine = RecommendationEngine()
+    engine.pipeline = pipeline
+    results = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=3,
+    )
+    print("Recommendations with custom rule:")
+    for item in results:
+        print(f"- {item.item_id} (price={item.price})")
+if __name__ == "__main__":
+    main()
+
+
+# examples\explainable_output.py:
+"""
+Explainable recommendation example.
+Demostrates:
+- Per-item explanations
+- Audit logging
+"""
+from recommedation_engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
+def main():
+    user = User(
+        user_id="audit_user",
+        preferences=["news", "tech"],
+    )
+    items = [
+        Item(item_id="n1", tags=["news"], popularity_score=0.9),
+        Item(item_id="t1", tags=["tech"], popularity_score=0.8),
+        Item(item_id="s1", tags=["sports"], popularity_score=0.7),
+    ]
+    context = Context(
+        recent_items=[],
+        recent_tags=[],
+    )
+    engine = RecommendationEngine()
+    results = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=3,
+        explain=True,
+    )
+    print("Explainable recommendations:")
+    for r in results:
+        explanation = r["explanation"]
+        print(f"\nItem: {r['item'].item_id}")
+        print(f"Score {explanation['total_score']:.3f}")
+        print("Explanation:")
+        for entry in explanation["details"]:
+            print(
+                f"  - {entry['rule']}: "
+                f"raw={entry['score']}, "
+                f"weight={entry['weight']}, "
+                f"contribution={entry['contribution']}"
+            )
+if __name__ == "__main__":
+    main()
+
+
+# recommedation_engine\__init__.py:
+"""
+Rule-Based Recommendation Engine.
+Public API entry point.
+"""
+from recommedation_engine.core.engine import RecommendationEngine
+__all__ = ["RecommendationEngine"]
+
+
+# recommedation_engine\config\__init__.py:
+"""
+Configuration access point for the Recommendation Engine.
+"""
+from .defaults import (
+    DEFAULT_TOP_N,
+    DEFAULT_SCORE,
+    MIN_SCORE,
+    MAX_SCORE,
+)
+from .rules_config import (
+    RULE_HEIGHTS,
+    ENABLE_RULES,
+)
+__all__ = [
+    "DEFAULT_TOP_N",
+    "DEFAULT_SCORE",
+    "MIN_SCORE",
+    "MAX_SCORE",
+    "RULE_HEIGHTS",
+    "ENABLE_RULES",
+]
+
+
+# recommedation_engine\config\defaults.py:
+"""
+Default values used across the Recommendation Engine.
+"""
+DEFAULT_TOP_N = 10
+DEFAULT_SCORE = 0.0
+MIN_SCORE = 0.0
+MAX_SCORE = 100.0
+ALLOW_NEGATIVE_SCORES = False
+NORMALIZE_FINAL_SCORE = True
+
+
+# recommedation_engine\config\rules_config.py:
+"""
+Configuration for rule enablement and weighting.
+"""
+RULE_WEIGHTS = {
+    "preference": 1.5,
+    "popularity": 1.0,
+    "freshness": 1.2,
+    "diversity": 1.0,
+    "business": 0.8,
+}
+ENABLE_RULES = {
+    "preference": True,
+    "popularity": True,
+    "freshness": True,
+    "diversity": True,
+    "business": True,
+}
+
+
+# recommedation_engine\core\__init__.py:
+"""
+Core recommendation pipeline components.
+"""
+from .engine import RecommendationEngine
+from .pipeline import RecommendationPipeline
+from .scoring import ScoringEngine
+from .ranking import RankingEngine
+__all__ = [
+    "RecommendationEngine",
+    "RecommendationPipeline",
+    "ScoringEngine",
+    "RankingEngine",
+]
+
+
+# recommedation_engine\core\engine.py:
+"""
+High-level recommendation engine.
+Public-facing orchestrator.
+"""
+from typing import Iterable
+from recommedation_engine.core.pipeline import RecommendationPipeline
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.core.ranking import RankingEngine
+from recommedation_engine.rules import (
+    PreferenceRule,
+    PopularityRule,
+    FreshnessRule,
+    DiversityRule,
+    BusinessRule,
+)
+from recommedation_engine.explainability.audit import AuditLog
+class RecommendationEngine:
+    """
+    Main entry point for generating recommendations.
+    """
+    def __init__(self):
+        self.rules = [
+            (PreferenceRule(), 1.0),
+            (PopularityRule(), 0.5),
+            (FreshnessRule(), 0.3),
+            (DiversityRule(), 1.0),
+            (BusinessRule(), 1.5),
+        ]
+        self.scoring_engine = ScoringEngine(self.rules)
+        self.ranking_engine = RankingEngine()
+        self.pipeline = RecommendationPipeline(
+            self.scoring_engine,
+            self.ranking_engine,
+        )
+        self.audit_log = AuditLog()
+    def recommend(
+            self,
+            user,
+            items: Iterable,
+            context,
+            top_k: int = 10,
+            explain: bool = False,
+    ):
+        """
+        Generate recommendations.
+        """
+        ranked = self.pipeline.run(
+            user=user,
+            items=items,
+            context=context,
+            top_k=top_k,
+        )
+        results = []
+        for item, score, explanation in ranked:
+            if explain:
+                self.audit_log.record(
+                    user_id=user.user_id,
+                    item_id=item.item_id,
+                    explanation=explanation.to_dict(),
+                )
+                results.append({
+                    "item": item,
+                    "score": score,
+                    "explanation": explanation.to_dict(),
+                })
+            else:
+                results.append(item)
+        return results
+
+
+# recommedation_engine\core\pipeline.py:
+"""
+Recommendation pipeline.
+Connects scoring and raking stages.
+"""
+from typing import Iterable
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.core.ranking import RankingEngine
+class RecommendationPipeline:
+    """
+    End-to-end recommendation pipeline.
+    """
+    def __init__(
+            self,
+            scoring_engine: ScoringEngine,
+            ranking_engine: RankingEngine,
+        ):
+        self.scoring_engine = scoring_engine
+        self.ranking_engine = ranking_engine
+    def run(
+        self,
+        user,
+        items: Iterable,
+        context,
+        top_k: int | None = None,
+    ):
+        """
+        Run full recommendation pipeline.
+        """
+        scored = []
+        for item in items:
+            score, explanation = self.scoring_engine.score(
+                user, item, context
+            )
+            scored.append((item, score, explanation))
+        return self.ranking_engine.rank(scored, top_k)
+
+
+# recommedation_engine\core\ranking.py:
+"""
+Raking engine.
+Sorts items based on computed scores.
+"""
+from typing import List, Tuple
+class RankingEngine:
+    """
+    Ranks scored item.
+    """
+    def rank(
+        self,
+        scored_items: List[Tuple[object, float, object]],
+        top_k: int | None = None,
+    ):
+        """
+        scored_items: [(item, score, explanation)]
+        """
+        ranked = sorted(
+            scored_items,
+            key=lambda x: x[1],
+            reverse=True,
+        )
+        if top_k is not None:
+            return ranked[:top_k]
+        return ranked
+
+
+# recommedation_engine\core\scoring.py:
+"""
+Scoring engine.
+Applies rules to user-item pairs and produces explainable scores.
+"""
+from typing import List, Tuple
+from recommedation_engine.rules.base import Rule
+from recommedation_engine.explainability.explanation import Explanation
+class ScoringEngine:
+    """
+    Applies scoring rules to items.
+    """
+    def __init__(self, rules: List[Tuple[Rule, float]]):
+        """
+        rules: list of (rule, weight)
+        """
+        self.rules = rules
+    def score(self, user, item, context):
+        """
+        Compute total score and explanation for an item.
+        """
+        explanation = Explanation()
+        total_score = 0.0
+        for rule, weight in self.rules:
+            raw = rule.score(user, item, context)
+            weighted = raw * weight
+            total_score += weighted
+            explanation.add(
+                rule_name=rule.name,
+                score=raw,
+                weight=weight
+            )
+        return total_score, explanation
+
+
+# recommedation_engine\exceptions\__init__.py:
+"""
+Custom exceptions for the Recommendation Engine.
+"""
+from .errors import (
+    RecommendationError,
+    RuleExecutionError,
+    InvalidConfigurationError,
+)
+__all__ = [
+    "RecommendationError",
+    "RuleExecutionError",
+    "InvalidConfigurationError",
+]
+
+
+# recommedation_engine\exceptions\errors.py:
+"""
+Custom exception definitions.
+"""
+class RecommendationError(Exception):
+    """
+    Base exception for recommendation failures.
+    """
+    pass
+class RuleExecutionError(RecommendationError):
+    """
+    Raised when a rule fails during execution.
+    """
+    pass
+class InvalidConfigurationError(RecommendationError):
+    """
+    Raised when configuration values are invalid or
+    inconsistent.
+    """
+    pass
+
+
+# recommedation_engine\explainability\__init__.py:
+"""
+Explainability components for recommendations.
+"""
+from .explanation import Explanation
+from .audit import AuditLog
+__all__ = [
+    "Explanation",
+    "AuditLog",
+]
+
+
+# recommedation_engine\explainability\audit.py:
+"""
+Audit logging for recommendation decisions.
+"""
+import time
+from typing import Dict, Any
+class AuditLog:
+    def __init__(self):
+        self.records = []
+    def record(
+            self,
+            user_id: str,
+            item_id: str,
+            explanation: Dict[str, Any],
+        ):
+        self.records.append({
+            "timestamp": time.time(),
+            "user_id": user_id,
+            "item_id": item_id,
+            "explanation": explanation,
+        })
+    def export(self) -> list:
+        """
+        Export audit trail.
+        """
+        return self.records
+
+
+# recommedation_engine\explainability\explanation.py:
+"""
+Human-readable explanation of recommendations.
+"""
+from typing import Dict, List
+class Explanation:
+    def __init__(self):
+        self.rule_breakdown: List[Dict] = []
+    def add(
+        self,
+        rule_name: str,
+        score: float,
+        weight: float,
+    ):
+        self.rule_breakdown.append({
+            "rule": rule_name,
+            "score": score,
+            "weight": weight,
+            "contribution": score * weight,
+        })
+    def to_dict(self) -> Dict:
+        total = sum(
+            entry["contribution"]
+            for entry in self.rule_breakdown
+        )
+        return {
+            "total_score": total,
+            "details": self.rule_breakdown,
+        }
+
+
+# recommedation_engine\models\__init__.py:
+"""
+Domain models used by the Recommendation Engine.
+"""
+from .user import User
+from .item import Item
+from .context import Context
+__all__ = [
+    "User",
+    "Item",
+    "Context",
+]
+
+
+# recommedation_engine\models\context.py:
+"""
+Context model.
+"""
+from typing import List
+class Context:
+    def __init__(
+            self,
+            recent_items: List[str] | None = None,
+            recent_tags: List[str] | None = None,
+        ):
+        self.recent_items = recent_items or []
+        self.recent_tags = recent_tags or []
+    def __repr__(self) -> str:
+        return "Context()"
+
+
+# recommedation_engine\models\item.py:
+"""
+Item model.
+"""
+from typing import List
+import time
+class Item:
+    def __init__(
+            self,
+            item_id: str,
+            tags: List[str],
+            popularity_score: float = 0.0,
+            created_at: float | None = None,
+            is_promoted: bool = False,
+            is_blocked: bool = False,
+            **attributes,
+        ):
+        self.item_id = item_id
+        self.tags = tags
+        self.popularity_score = popularity_score
+        self.created_at = created_at or time.time()
+        self.is_promoted = is_promoted
+        self.is_blocked = is_blocked
+        for key, value in attributes.items():
+            setattr(self, key, value)
+    def __repr__(self) -> str:
+        return f"Item(item_id={self.item_id})"
+
+
+# recommedation_engine\models\user.py:
+"""
+User model.
+"""
+from typing import List
+class User:
+    def __init__(
+            self,
+            user_id: str,
+            preferences: List[str] | None = None
+        ):
+        self.user_id = user_id
+        self.preferences = preferences or []
+    def __repr__(self) -> str:
+        return f"User(user_id={self.user_id})"
+
+
+# recommedation_engine\rules\__init__.py:
+"""
+Rule implementations for the Recommendation Engine.
+"""
+from .base import Rule
+from .preference import PreferenceRule
+from .popularity import PopularityRule
+from .freshness import FreshnessRule
+from .diversity import DiversityRule
+from .business import BusinessRule
+__all__ = [
+    "Rule",
+    "PreferenceRule",
+    "PopularityRule",
+    "FreshnessRule",
+    "DiversityRule",
+    "BusinessRule",
+]
+
+
+# recommedation_engine\rules\base.py:
+"""
+Base class for all recommendation rules.
+"""
+from abc import ABC, abstractmethod
+from typing import Any, Dict
+class Rule(ABC):
+    """
+    Abstract base class for rules.
+    """
+    name: str = "base"
+    @abstractmethod
+    def score(
+        self,
+        user: Any,
+        item: Any,
+        context: Any,
+    ) -> float:
+        """
+        Compute a score contribution for an item.
+        """
+        raise NotImplementedError
+    def explain(self) -> Dict[str, Any]:
+        """
+        Return human-readable explaination.
+        """
+        return {
+            "rule": self.name,
+            "description": self.__class__.__doc__,
+        }
+
+
+# recommedation_engine\rules\business.py:
+"""
+Business constraint-based scoring.
+"""
+from recommedation_engine.rules.base import Rule
+class BusinessRule(Rule):
+    name = "business"
+    def score(self, user, item, context) -> float:
+        """
+        Apply business boosts or penalties
+        """
+        if item.is_promoted:
+            return 15.0
+        if item.is_blocked:
+            return -100.0
+        return 0.0
+
+
+# recommedation_engine\rules\diversity.py:
+"""
+Diversity-based scoring
+"""
+from recommedation_engine.rules.base import Rule
+class DiversityRule(Rule):
+    name = "diversity"
+    def score(self, user, item, context) -> float:
+        """
+        Penalize items too similar to already seen items.
+        """
+        if not context.recent_items:
+            return 0.0
+        overlap = set(item.tags) & set(context.recent_tags)
+        return -float(len(overlap) * 5)
+
+
+# recommedation_engine\rules\freshness.py:
+"""
+Freshness-based scoring.
+"""
+import time
+from recommedation_engine.rules.base import Rule
+class FreshnessRule(Rule):
+    name="freshness"
+    def score(self, user, item, context) -> float:
+        """
+        Prefer newer items.
+        """
+        age_seconds = time.time() - item.created_at
+        if age_seconds <= 0:
+            return 0.0
+        return max(0.0, 100000 / age_seconds)
+
+
+# recommedation_engine\rules\popularity.py:
+"""
+Popularity-based scoring.
+"""
+from recommedation_engine.rules.base import Rule
+class PopularityRule(Rule):
+    name = "popularity"
+    def score(self, user, item, context) -> float:
+        """
+        Score based on item popularity.
+        """
+        return float(item.popularity_score)
+
+
+# recommedation_engine\rules\preference.py:
+"""
+User preference-based scoring.
+"""
+from recommedation_engine.rules.base import Rule
+class PreferenceRule(Rule):
+    name = "preference"
+    def score(self, user, item, context) -> float:
+        """
+        Boot score if item matches user prefrences.
+        """
+        if not user.preferences:
+            return 0.0
+        matches = set(user.preferences) & set(item.tags)
+        return float(len(matches) * 10)
+
+
+# recommedation_engine\utils\__init__.py:
+"""
+Utility helpers for the Recommendation Engine.
+"""
+from .normalization import (
+    min_max_normalize,
+    clamp_score,
+)
+from .validators import (
+    validate_user,
+    validate_item,
+    validate_score,
+)
+__all__ = [
+    "min_max_normalize",
+    "clamp_score",
+    "validate_user",
+    "validate_item",
+    "validate_score",
+]
+
+
+# recommedation_engine\utils\logging.py:
+"""
+Logging utilities for the Recommendation Engine.
+"""
+import logging
+import os
+from config.config import LOG_FILE, LOG_LEVEL
+def get_logger(name: str) -> logging.Logger:
+    """
+    Create or retrieve a configured logger instance.
+    """
+    logger = logging.getLogger(name)
+    if logger.handlers:
+        return logger
+    logger.setLevel(getattr(logging, LOG_LEVEL))
+    formatter = logging.Formatter(
+        "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s"
+    )
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(formatter)
+    logger.addHandler(console_handler)
+    os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
+    file_handler = logging.FileHandler(LOG_FILE,
+                                       encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+    logger.propagate = False
+    return logger
+
+
+# recommedation_engine\utils\normalization.py:
+"""
+Score normalization utilities.
+"""
+from recommedation_engine.config.defaults import (
+    MIN_SCORE,
+    MAX_SCORE,
+)
+def min_max_normalize(
+        value: float,
+        min_value: float,
+        max_value: float,
+        target_min: float = MIN_SCORE,
+        target_max: float = MAX_SCORE,
+    ) -> float:
+    """
+    Normalize a value to a target range using Min-Max scaling.
+    """
+    if max_value == min_value:
+        return target_min
+    normalized = (
+        (value - min_value) / (max_value - min_value)
+    ) * (target_max -target_min) + target_min
+    return normalized
+def clamp_score(
+        score: float,
+        min_score: float = MIN_SCORE,
+        max_score: float = MAX_SCORE,
+    ) -> float:
+    """
+    Clamp a score within allowed bounds.
+    """
+    return max(min(score, max_score), min_score)
+
+
+# recommedation_engine\utils\validators.py:
+"""
+Validation utilities for engine inputs.
+"""
+def validate_user(user) -> None:
+    """
+    Validate user object or identifier.
+    """
+    if user is None:
+        raise ValueError("User must not be None")
+def validate_item(item) -> None:
+    """
+    Validate item object.
+    """
+    if item is None:
+        raise ValueError("Item must not be None")
+def validate_score(score: float) -> None:
+    """
+    Validate scoring output.
+    """
+    if not isinstance(score, (int, float)):
+        raise TypeError("Score must be numeric")
+
+
+# tests\__init__.py:
+"""
+Test suite for the Rule-Based Recommendation Engine.
+"""
+
+
+# tests\test_engine.py:
+import pytest
+from recommedation_engine.core.engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
+def test_engine_initialization():
+    engine = RecommendationEngine()
+    assert engine.pipeline is not None
+    assert engine.scoring_engine is not None
+    assert engine.ranking_engine is not None
+def test_engine_recommend_basic():
+    engine = RecommendationEngine()
+    user = User(user_id="u1", preferences=["tech"])
+    items = [
+        Item(item_id="i1", tags=["tech"], popularity_score=0.9),
+        Item(item_id="i2", tags=["sports"], popularity_score=0.5),
+    ]
+    context = Context()
+    results = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=1,
+    )
+    assert len(results) == 1
+    assert results[0].item_id == "i1"
+
+
+# tests\test_explainability.py:
+from recommedation_engine.explainability.explanation import Explanation
+from recommedation_engine.explainability.audit import AuditLog
+def test_explanation_accumulates_score():
+    explanation = Explanation()
+    explanation.add("rule1", 2.0, 1.5)
+    explanation.add("rule2", 1.0, 2.0)
+    data = explanation.to_dict()
+    assert "total_score" in data
+    assert len(data["details"]) == 2
+    assert data["total_score"] == (2.0 * 1.5 + 1.0 * 2.0)
+def test_audit_log_records_entries():
+    audit = AuditLog()
+    audit.record(
+        user_id="u1",
+        item_id="i1",
+        explanation={"example": "data"}
+    )
+    records = audit.export()
+    assert len(records) == 1
+    assert records[0]["user_id"] == "u1"
+
+
+# tests\test_ranking.py:
+from recommedation_engine.core.ranking import RankingEngine
+def test_ranking_engine_orders_by_score():
+    ranking = RankingEngine()
+    items = [
+        ("a", 1.0, None),
+        ("b", 3.0, None),
+        ("c", 2.0, None),
+    ]
+    ranked = ranking.rank(items)
+    assert ranked[0][0] == "b"
+    assert ranked[1][0] == "c"
+    assert ranked[2][0] == "a"
+def test_ranking_engine_top_k():
+    ranking = RankingEngine()
+    items = [
+        ("a", 1.0, None),
+        ("b", 3.0, None),
+        ("c", 2.0, None),
+    ]
+    ranked = ranking.rank(items, top_k=2)
+    assert len(ranked) == 2
+
+
+# tests\test_rules.py:
+from recommedation_engine.rules import (
+    PreferenceRule,
+    PopularityRule,
+    FreshnessRule,
+    DiversityRule,
+    BusinessRule,
+)
+from recommedation_engine.models import User, Item, Context
+import time
+def test_preference_rule():
+    rule = PreferenceRule()
+    user = User("u1", preferences=["books"])
+    item = Item("i1", tags=["books"])
+    score = rule.score(user, item, Context())
+    assert score > 0
+def test_popularity_rule():
+    rule = PopularityRule()
+    item = Item("i1", tags=[], popularity_score=0.8)
+    score = rule.score(None, item, None)
+    assert score == 0.8
+def test_freshness_rule_positive():
+    rule = FreshnessRule()
+    item = Item("i1", tags=[], created_at=time.time())
+    score = rule.score(None, item, None)
+    assert score >= 0
+def test_diversity_rule_penalty():
+    rule = DiversityRule()
+    context = Context(
+        recent_items=["old_item"],
+        recent_tags=["tech"],
+    )
+    item = Item("i1", tags=["tech"])
+    score = rule.score(None, item, context)
+    assert score < 0
+def test_business_rule():
+    rule = BusinessRule()
+    promoted = Item("p", tags=[], is_promoted=True)
+    blocked = Item("b", tags=[], is_blocked=True)
+    normal = Item("n", tags=[])
+    assert rule.score(None, promoted, None) > 0
+    assert rule.score(None, blocked, None) < 0
+    assert rule.score(None, normal, None) == 0
+
+
+# tests\test_scoring.py:
+from recommedation_engine.core.scoring import ScoringEngine
+from recommedation_engine.rules.preference import PreferenceRule
+from recommedation_engine.models import User, Item, Context
+def test_scoring_engine_returns_score_and_explanation():
+    rule = PreferenceRule()
+    engine = ScoringEngine([(rule, 1.0)])
+    user = User("u1", preferences=["tech"])
+    item = Item("i1", tags=["tech"])
+    context = Context()
+    score, explanation = engine.score(user, item, context)
+    assert isinstance(score, float)
+    assert explanation is not None
+    assert explanation.to_dict()["total_score"] == score
+
+

@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # preference MODULE
 # --------------------------------------------------
-
+"""
+User preference-based scoring.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.rules.base import Rule
 
+
+# --------------------------------------------------
+# preference rule
+# --------------------------------------------------
+class PreferenceRule(Rule):
+    name = "preference"
+
+    def score(self, user, item, context) -> float:
+        """
+        Boot score if item matches user prefrences.
+        """
+        if not user.preferences:
+            return 0.0
+        
+        matches = set(user.preferences) & set(item.tags)
+        return float(len(matches) * 10)

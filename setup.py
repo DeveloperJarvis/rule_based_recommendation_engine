@@ -30,8 +30,48 @@
 # --------------------------------------------------
 # setup MODULE
 # --------------------------------------------------
-
+"""
+Rule-Based Recommendation Engine
+Setup Script
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from setuptools import setup, find_packages
 
+setup(
+    name="rule-based-recommendation-engine",
+    version="0.1.0",
+    description=(
+        "A Rule-Based Recommendation Engine using ",
+        "heuristics, scoring rules, and decision ",
+        "pipelines"
+    ),
+    author="Developer Jarvis",
+    author_email="developerjarvis@github.com",
+    url="https://github.com/DeveloperJarvis/rule_based_recommendation_engine",
+    license="GPL-3.0-or-later",
+    packages=find_packages(exclude=["tests*", "examples*"]),
+    python_requires=">=3.9",
+    install_requires=[
+        "numpy",
+        "pandas",
+    ],
+    extras_require={
+        "dev": [
+            "pytest",
+            "black",
+            "flake8",
+            "mypy",
+        ]
+    },
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: GNU General Public License v3 or later",
+        "Operating System :: OS Independent",
+        "Topic :: Software Development :: Libraries",
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    ],
+    include_package_data=True,
+    zip_safe=False,
+)

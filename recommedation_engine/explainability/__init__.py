@@ -30,8 +30,17 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Explainability components for recommendations.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .explanation import Explanation
+from .audit import AuditLog
 
+
+__all__ = [
+    "Explanation",
+    "AuditLog",
+]

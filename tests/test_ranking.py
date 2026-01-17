@@ -34,4 +34,33 @@
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.core.ranking import RankingEngine
 
+
+def test_ranking_engine_orders_by_score():
+    ranking = RankingEngine()
+
+    items = [
+        ("a", 1.0, None),
+        ("b", 3.0, None),
+        ("c", 2.0, None),
+    ]
+
+    ranked = ranking.rank(items)
+
+    assert ranked[0][0] == "b"
+    assert ranked[1][0] == "c"
+    assert ranked[2][0] == "a"
+
+
+def test_ranking_engine_top_k():
+    ranking = RankingEngine()
+
+    items = [
+        ("a", 1.0, None),
+        ("b", 3.0, None),
+        ("c", 2.0, None),
+    ]
+
+    ranked = ranking.rank(items, top_k=2)
+    assert len(ranked) == 2

@@ -30,8 +30,57 @@
 # --------------------------------------------------
 # basic_recommendation MODULE
 # --------------------------------------------------
+"""
+Basic recommendation example.
 
+Demonstrates:
+- Default rules
+- Top-K recommendations
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine import RecommendationEngine
+from recommedation_engine.models import User, Item, Context
 
+
+def main():
+    # Create user
+    user = User(
+        user_id="u1",
+        preferences=["tech", "books"],
+    )
+
+    # Create items
+    items = [
+        Item(item_id="i1", tags=["tech"], popularity_score=0.9),
+        Item(item_id="i2", tags=["fashion"], popularity_score=0.6),
+        Item(item_id="i3", tags=["books"], popularity_score=0.8),
+        Item(item_id="i4", tags=["sports"], popularity_score=0.7),
+    ]
+
+    # Context (time, location, device, etc.)
+    context = Context(
+        recent_items=[],
+        recent_tags=[],
+    )
+
+    # Initialize engine
+    engine = RecommendationEngine()
+
+    # Get recommendations
+    recommendations = engine.recommend(
+        user=user,
+        items=items,
+        context=context,
+        top_k=3,
+    )
+
+    print("Top recommendations:")
+    for item in recommendations:
+        print(f"- Item ID: {item.item_id}, "
+              f"Tags: {item.tags}")
+
+
+if __name__ == "__main__":
+    main()

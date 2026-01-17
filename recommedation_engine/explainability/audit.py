@@ -30,8 +30,38 @@
 # --------------------------------------------------
 # audit MODULE
 # --------------------------------------------------
-
+"""
+Audit logging for recommendation decisions.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+import time
+from typing import Dict, Any
 
+
+# --------------------------------------------------
+# audit log
+# --------------------------------------------------
+class AuditLog:
+    def __init__(self):
+        self.records = []
+    
+    def record(
+            self,
+            user_id: str,
+            item_id: str,
+            explanation: Dict[str, Any],
+        ):
+        self.records.append({
+            "timestamp": time.time(),
+            "user_id": user_id,
+            "item_id": item_id,
+            "explanation": explanation,
+        })
+    
+    def export(self) -> list:
+        """
+        Export audit trail.
+        """
+        return self.records

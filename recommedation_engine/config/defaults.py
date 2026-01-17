@@ -30,8 +30,30 @@
 # --------------------------------------------------
 # defaults MODULE
 # --------------------------------------------------
-
+"""
+Default values used across the Recommendation Engine.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
 
+
+# ----------------------------
+# Recommendation Defaults
+# ----------------------------
+DEFAULT_TOP_N = 10
+
+
+# ----------------------------
+# Scoring Defaults
+# ----------------------------
+DEFAULT_SCORE = 0.0
+MIN_SCORE = 0.0
+MAX_SCORE = 100.0
+
+
+# ----------------------------
+# Engine Behaviour
+# ----------------------------
+ALLOW_NEGATIVE_SCORES = False
+NORMALIZE_FINAL_SCORE = True

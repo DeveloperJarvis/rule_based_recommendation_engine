@@ -30,8 +30,21 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
-
+"""
+Core recommendation pipeline components.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from .engine import RecommendationEngine
+from .pipeline import RecommendationPipeline
+from .scoring import ScoringEngine
+from .ranking import RankingEngine
 
+
+__all__ = [
+    "RecommendationEngine",
+    "RecommendationPipeline",
+    "ScoringEngine",
+    "RankingEngine",
+]

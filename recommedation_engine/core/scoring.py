@@ -30,8 +30,48 @@
 # --------------------------------------------------
 # scoring MODULE
 # --------------------------------------------------
-
+"""
+Scoring engine.
+Applies rules to user-item pairs and produces explainable scores.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import List, Tuple
+from recommedation_engine.rules.base import Rule
+from recommedation_engine.explainability.explanation import Explanation
 
+
+# --------------------------------------------------
+# scoring engine
+# --------------------------------------------------
+class ScoringEngine:
+    """
+    Applies scoring rules to items.
+    """
+
+    def __init__(self, rules: List[Tuple[Rule, float]]):
+        """
+        rules: list of (rule, weight)
+        """
+        self.rules = rules
+    
+    def score(self, user, item, context):
+        """
+        Compute total score and explanation for an item.
+        """
+        explanation = Explanation()
+        total_score = 0.0
+
+        for rule, weight in self.rules:
+            raw = rule.score(user, item, context)
+            weighted = raw * weight
+            total_score += weighted
+
+            explanation.add(
+                rule_name=rule.name,
+                score=raw,
+                weight=weight
+            )
+        
+        return total_score, explanation

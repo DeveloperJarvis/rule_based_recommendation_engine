@@ -30,8 +30,27 @@
 # --------------------------------------------------
 # diversity MODULE
 # --------------------------------------------------
-
+"""
+Diversity-based scoring
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.rules.base import Rule
 
+
+# --------------------------------------------------
+# diversisty rule
+# --------------------------------------------------
+class DiversityRule(Rule):
+    name = "diversity"
+
+    def score(self, user, item, context) -> float:
+        """
+        Penalize items too similar to already seen items.
+        """
+        if not context.recent_items:
+            return 0.0
+        
+        overlap = set(item.tags) & set(context.recent_tags)
+        return -float(len(overlap) * 5)

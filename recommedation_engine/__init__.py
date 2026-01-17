@@ -30,8 +30,15 @@
 # --------------------------------------------------
 # __init__ MODULE
 # --------------------------------------------------
+"""
+Rule-Based Recommendation Engine.
 
+Public API entry point.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from recommedation_engine.core.engine import RecommendationEngine
 
+
+__all__ = ["RecommendationEngine"]

@@ -30,8 +30,41 @@
 # --------------------------------------------------
 # explanation MODULE
 # --------------------------------------------------
-
+"""
+Human-readable explanation of recommendations.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import Dict, List
 
+
+# --------------------------------------------------
+# explanation
+# --------------------------------------------------
+class Explanation:
+    def __init__(self):
+        self.rule_breakdown: List[Dict] = []
+    
+    def add(
+        self,
+        rule_name: str,
+        score: float,
+        weight: float,
+    ):
+        self.rule_breakdown.append({
+            "rule": rule_name,
+            "score": score,
+            "weight": weight,
+            "contribution": score * weight,
+        })
+    
+    def to_dict(self) -> Dict:
+        total = sum(
+            entry["contribution"]
+            for entry in self.rule_breakdown
+        )
+        return {
+            "total_score": total,
+            "details": self.rule_breakdown,
+        }

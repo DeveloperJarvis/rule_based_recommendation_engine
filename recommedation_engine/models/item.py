@@ -30,8 +30,40 @@
 # --------------------------------------------------
 # item MODULE
 # --------------------------------------------------
-
+"""
+Item model.
+"""
 # --------------------------------------------------
 # imports
 # --------------------------------------------------
+from typing import List
+import time
 
+
+# --------------------------------------------------
+# item
+# --------------------------------------------------
+class Item:
+    def __init__(
+            self,
+            item_id: str,
+            tags: List[str],
+            popularity_score: float = 0.0,
+            created_at: float | None = None,
+            is_promoted: bool = False,
+            is_blocked: bool = False,
+            **attributes,
+        ):
+        self.item_id = item_id
+        self.tags = tags
+        self.popularity_score = popularity_score
+        self.created_at = created_at or time.time()
+        self.is_promoted = is_promoted
+        self.is_blocked = is_blocked
+
+        # Store arbitary custom attributes (price, rating, etc.)
+        for key, value in attributes.items():
+            setattr(self, key, value)
+    
+    def __repr__(self) -> str:
+        return f"Item(item_id={self.item_id})"
